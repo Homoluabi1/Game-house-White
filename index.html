@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+  <meta charset="utf-8"/>
+  <title>Homoluabi GameHouse</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root{--bg:#ffffff;--bg2:#f4f4f9;--border:#e0e0ee;--black:#0a0a0f;--accent:#292f94;--accent2:#00c4b0;--muted:#8888aa;--shadow:0 2px 16px rgba(41,47,148,0.09);}
+    *{margin:0;padding:0;box-sizing:border-box;}
+    html,body{background:var(--bg);color:var(--black);font-family:'DM Sans',sans-serif;overflow-x:hidden;}
+    .page{display:none;min-height:100vh;}.page.active{display:block;}
+    .navbar{position:sticky;top:0;z-index:100;background:rgba(255,255,255,0.97);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0 20px;height:60px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 12px rgba(41,47,148,0.07);}
+    .nav-logo{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:2px;color:var(--black);}
+    .nav-logo span{color:var(--accent);}
+    .nav-icon{background:none;border:none;color:var(--black);font-size:20px;cursor:pointer;position:relative;}
+    .cart-badge{position:absolute;top:-6px;right:-6px;width:18px;height:18px;border-radius:50%;background:var(--accent);color:#fff;font-size:10px;font-weight:700;display:none;align-items:center;justify-content:center;}
+    .cart-badge.show{display:flex;}
+    .hero{background:linear-gradient(135deg,#eeeeff,#e6e6ff 50%,#f0f0ff);padding:36px 20px 0;position:relative;overflow:hidden;}
+    .hero::before{content:'';position:absolute;top:-60px;right:-60px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(41,47,148,0.13) 0%,transparent 70%);}
+    .hero-label{display:inline-block;background:var(--accent);color:#fff;font-size:11px;font-weight:700;letter-spacing:2px;padding:4px 12px;border-radius:20px;margin-bottom:12px;}
+    .hero-title{font-family:'Bebas Neue',sans-serif;font-size:48px;line-height:1;letter-spacing:2px;margin-bottom:8px;}
+    .hero-title span{color:var(--accent);}
+    .hero-sub{color:var(--muted);font-size:13px;line-height:1.6;margin-bottom:20px;max-width:250px;}
+    .hero-price-row{display:flex;align-items:center;gap:12px;margin-bottom:28px;}
+    .hero-price{font-family:'Bebas Neue',sans-serif;font-size:42px;color:var(--accent);}
+    .hero-price-old{font-size:18px;color:var(--muted);text-decoration:line-through;}
+    .hero-img-wrap{text-align:center;margin:0 -20px;}
+    .hero-img{width:100%;max-width:330px;filter:drop-shadow(0 20px 36px rgba(41,47,148,0.18));}
+    .cat-bar{padding:14px 20px;display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;background:#fff;border-bottom:1px solid var(--border);}
+    .cat-bar::-webkit-scrollbar{display:none;}
+    .cat-pill{flex-shrink:0;padding:6px 16px;border-radius:20px;border:1.5px solid var(--border);background:#fff;color:var(--muted);font-size:12px;font-weight:700;cursor:pointer;transition:all 0.2s;white-space:nowrap;font-family:'DM Sans',sans-serif;}
+    .cat-pill.on{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 4px 12px rgba(41,47,148,0.25);}
+    .sec-head{display:flex;align-items:center;justify-content:space-between;padding:20px 20px 12px;background:var(--bg2);}
+    .sec-title{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:1px;}
+    .product-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:0 16px 100px;background:var(--bg2);}
+    .prod-card{background:#fff;border-radius:16px;border:1px solid var(--border);overflow:hidden;cursor:pointer;transition:transform 0.2s,box-shadow 0.2s;box-shadow:var(--shadow);}
+    .prod-card:hover{transform:translateY(-4px);box-shadow:0 12px 32px rgba(41,47,148,0.14);}
+    .prod-img-wrap{background:linear-gradient(135deg,#eeeeff,#e6e6ff);padding:18px;text-align:center;position:relative;}
+    .prod-img{width:100%;max-height:120px;object-fit:contain;}
+    .prod-badge{position:absolute;top:8px;left:8px;background:var(--accent);color:#fff;font-size:9px;font-weight:700;letter-spacing:1px;padding:3px 8px;border-radius:10px;}
+    .prod-info{padding:12px;}
+    .prod-name{font-size:13px;font-weight:700;margin-bottom:3px;}
+    .prod-color{font-size:11px;color:var(--muted);margin-bottom:8px;}
+    .prod-bottom{display:flex;align-items:center;justify-content:space-between;}
+    .prod-price{font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--accent);}
+    .prod-add{width:30px;height:30px;border-radius:50%;background:var(--accent);border:none;color:#fff;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background 0.2s;}
+    .prod-add:hover{background:var(--accent2);}
+    #detail{background:var(--bg);padding-bottom:100px;}
+    .detail-hero{background:linear-gradient(160deg,#eeeeff,#dddeff);padding:32px 20px;text-align:center;}
+    .detail-main-img{width:100%;max-width:280px;filter:drop-shadow(0 16px 32px rgba(41,47,148,0.18));transition:all 0.3s;}
+    .detail-body{padding:20px;}
+    .detail-brand{font-size:11px;color:var(--accent);font-weight:700;letter-spacing:2px;margin-bottom:6px;}
+    .detail-name{font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:1px;margin-bottom:10px;line-height:1;}
+    .detail-desc{color:var(--muted);font-size:13px;line-height:1.7;margin-bottom:20px;}
+    .detail-price-row{display:flex;align-items:baseline;gap:10px;margin-bottom:20px;}
+    .detail-price{font-family:'Bebas Neue',sans-serif;font-size:42px;color:var(--accent);}
+    .detail-price-old{font-size:16px;color:var(--muted);text-decoration:line-through;}
+    .color-section{margin-bottom:20px;}
+    .color-label{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:1px;margin-bottom:10px;}
+    .color-row{display:flex;gap:10px;flex-wrap:wrap;}
+    .color-dot{width:28px;height:32px;border-radius:8px;cursor:pointer;transition:transform 0.2s,box-shadow 0.2s;border:2px solid transparent;}
+    .color-dot.selected{border-color:var(--accent);transform:scale(1.15);box-shadow:0 0 12px rgba(41,47,148,0.3);}
+    .thumb-section{margin-bottom:24px;}
+    .thumb-label{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:1px;margin-bottom:10px;}
+    .thumb-row{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;}
+    .thumb-row::-webkit-scrollbar{display:none;}
+    .thumb{flex-shrink:0;width:72px;height:72px;background:linear-gradient(135deg,#eeeeff,#e6e6ff);border-radius:10px;border:2px solid var(--border);cursor:pointer;display:flex;align-items:center;justify-content:center;overflow:hidden;transition:border-color 0.2s;}
+    .thumb.active{border-color:var(--accent);}
+    .thumb img{width:60px;height:60px;object-fit:contain;}
+    .specs-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:24px;}
+    .spec-item{background:var(--bg2);border-radius:10px;padding:12px;border:1px solid var(--border);}
+    .spec-val{font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--accent);}
+    .spec-key{font-size:11px;color:var(--muted);margin-top:2px;}
+    .qty-row{display:flex;align-items:center;gap:14px;margin-bottom:16px;}
+    .qty-label{font-size:12px;font-weight:700;color:var(--muted);}
+    .qty-ctrl{display:flex;align-items:center;background:var(--bg2);border-radius:10px;border:1px solid var(--border);overflow:hidden;}
+    .qty-btn{width:38px;height:38px;background:none;border:none;color:var(--black);font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+    .qty-num{width:40px;text-align:center;font-weight:700;font-size:15px;}
+    .add-cart-btn{width:100%;padding:16px;border-radius:12px;background:var(--accent);border:none;color:#fff;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:700;cursor:pointer;transition:background 0.2s,transform 0.15s;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 16px rgba(41,47,148,0.28);}
+    .add-cart-btn:hover{background:var(--accent2);transform:translateY(-1px);}
+    #cart{background:var(--bg2);padding-bottom:100px;}
+    .cart-header{padding:20px;background:#fff;border-bottom:1px solid var(--border);}
+    .cart-title{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:1px;}
+    .cart-count{font-size:13px;color:var(--muted);margin-top:2px;}
+    .cart-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:60vh;gap:16px;text-align:center;padding:40px;}
+    .cart-empty-icon{font-size:64px;opacity:0.25;}
+    .cart-empty h3{font-family:'Bebas Neue',sans-serif;font-size:24px;}
+    .cart-empty p{color:var(--muted);font-size:14px;}
+    .cart-empty-btn{padding:12px 28px;background:var(--accent);border:none;border-radius:10px;color:#fff;font-weight:700;font-size:14px;cursor:pointer;}
+    .cart-items{padding:16px;display:flex;flex-direction:column;gap:12px;}
+    .cart-item{background:#fff;border-radius:14px;border:1px solid var(--border);display:flex;align-items:center;gap:12px;padding:12px;box-shadow:var(--shadow);}
+    .cart-item-img-wrap{width:70px;height:70px;flex-shrink:0;background:linear-gradient(135deg,#eeeeff,#e6e6ff);border-radius:10px;display:flex;align-items:center;justify-content:center;}
+    .cart-item-img{width:60px;height:60px;object-fit:contain;}
+    .cart-item-info{flex:1;}
+    .cart-item-name{font-size:13px;font-weight:700;margin-bottom:2px;}
+    .cart-item-color{font-size:11px;color:var(--muted);margin-bottom:6px;}
+    .cart-item-bottom{display:flex;align-items:center;justify-content:space-between;}
+    .cart-item-price{font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--accent);}
+    .cart-item-qty{display:flex;align-items:center;gap:8px;}
+    .cqty-btn{width:26px;height:26px;border-radius:6px;background:var(--bg2);border:1px solid var(--border);color:var(--black);cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;}
+    .cqty-num{font-size:13px;font-weight:700;width:20px;text-align:center;}
+    .cart-remove{background:none;border:none;color:var(--muted);font-size:18px;cursor:pointer;padding:4px;}
+    .cart-summary{margin:0 16px;background:#fff;border-radius:14px;border:1px solid var(--border);padding:16px;box-shadow:var(--shadow);}
+    .cart-summary-row{display:flex;justify-content:space-between;margin-bottom:10px;font-size:14px;}
+    .cart-summary-row.total{font-weight:700;font-size:16px;border-top:1px solid var(--border);padding-top:10px;margin-top:4px;}
+    .cart-summary-row.total .val{color:var(--accent);font-family:'Bebas Neue',sans-serif;font-size:24px;}
+    .checkout-btn{width:100%;padding:16px;margin-top:14px;background:var(--accent);border:none;border-radius:12px;color:#fff;font-size:15px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 16px rgba(41,47,148,0.25);}
+    .checkout-btn:hover{background:var(--accent2);}
+    #checkout{background:var(--bg2);padding-bottom:100px;}
+    .checkout-header{padding:20px;background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:14px;}
+    .checkout-back{background:none;border:none;color:var(--black);font-size:20px;cursor:pointer;}
+    .checkout-title{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:1px;}
+    .checkout-steps{display:flex;padding:14px 20px;background:#fff;border-bottom:1px solid var(--border);}
+    .step{flex:1;text-align:center;position:relative;}
+    .step::after{content:'';position:absolute;top:12px;left:50%;width:100%;height:2px;background:var(--border);z-index:0;}
+    .step:last-child::after{display:none;}
+    .step-dot{width:24px;height:24px;border-radius:50%;background:var(--border);display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;position:relative;z-index:1;margin-bottom:4px;color:var(--muted);}
+    .step.done .step-dot{background:var(--accent2);color:#fff;}
+    .step.active .step-dot{background:var(--accent);color:#fff;}
+    .step-label{font-size:10px;color:var(--muted);}
+    .step.active .step-label{color:var(--accent);font-weight:700;}
+    .checkout-section{padding:16px 20px;}
+    .checkout-section h3{font-size:12px;font-weight:700;margin-bottom:14px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;}
+    .form-group{margin-bottom:12px;}
+    .form-label{font-size:12px;color:var(--muted);margin-bottom:5px;display:block;}
+    .form-input{width:100%;padding:12px 14px;background:#fff;border:1.5px solid var(--border);border-radius:10px;color:var(--black);font-size:14px;outline:none;font-family:'DM Sans',sans-serif;transition:border-color 0.2s;}
+    .form-input:focus{border-color:var(--accent);}
+    .form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+    .payment-options{display:flex;flex-direction:column;gap:10px;margin-bottom:16px;}
+    .pay-opt{background:#fff;border:1.5px solid var(--border);border-radius:12px;padding:14px 16px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:border-color 0.2s;box-shadow:var(--shadow);}
+    .pay-opt.selected{border-color:var(--accent);background:#f0f0ff;}
+    .pay-opt-icon{font-size:22px;}
+    .pay-opt-info{flex:1;}
+    .pay-opt-name{font-size:14px;font-weight:700;}
+    .pay-opt-desc{font-size:11px;color:var(--muted);}
+    .pay-radio{width:18px;height:18px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;}
+    .pay-opt.selected .pay-radio{border-color:var(--accent);}
+    .pay-opt.selected .pay-radio::after{content:'';width:8px;height:8px;border-radius:50%;background:var(--accent);}
+    .order-summary-mini{background:#fff;border-radius:12px;border:1px solid var(--border);padding:14px;margin-bottom:16px;box-shadow:var(--shadow);}
+    .osm-row{display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px;}
+    .osm-row:last-child{margin:0;font-weight:700;border-top:1px solid var(--border);padding-top:8px;}
+    .osm-row .val{color:var(--accent);font-family:'Bebas Neue',sans-serif;font-size:18px;}
+    .place-order-btn{width:100%;padding:16px;background:var(--accent);border:none;border-radius:12px;color:#fff;font-size:16px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;transition:opacity 0.2s,transform 0.15s;box-shadow:0 4px 16px rgba(41,47,148,0.28);}
+    .place-order-btn:hover{opacity:0.88;transform:translateY(-1px);}
+    .order-success{display:none;flex-direction:column;align-items:center;justify-content:center;min-height:80vh;text-align:center;padding:40px;background:var(--bg2);}
+    .order-success.show{display:flex;}
+    .success-icon{font-size:72px;margin-bottom:20px;animation:pop 0.5s ease;}
+    @keyframes pop{0%{transform:scale(0)}80%{transform:scale(1.15)}100%{transform:scale(1)}}
+    .success-title{font-family:'Bebas Neue',sans-serif;font-size:36px;letter-spacing:2px;margin-bottom:10px;}
+    .success-sub{color:var(--muted);font-size:14px;line-height:1.6;margin-bottom:28px;max-width:280px;}
+    .success-btn{padding:14px 32px;background:var(--accent);border:none;border-radius:12px;color:#fff;font-weight:700;font-size:14px;cursor:pointer;}
+    .bot-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:412px;height:60px;background:rgba(255,255,255,0.97);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-around;z-index:100;box-shadow:0 -4px 20px rgba(41,47,148,0.07);}
+    .bot-btn{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;color:var(--muted);font-size:9px;font-weight:700;cursor:pointer;letter-spacing:0.5px;transition:color 0.2s;padding:6px 12px;}
+    .bot-btn .ico{font-size:21px;line-height:1;}
+    .bot-btn.on,.bot-btn:hover{color:var(--accent);}
+    .toast{position:fixed;bottom:72px;left:50%;transform:translateX(-50%);background:var(--accent);color:#fff;padding:10px 22px;border-radius:20px;font-weight:700;font-size:13px;z-index:999;opacity:0;transition:opacity 0.3s;pointer-events:none;white-space:nowrap;box-shadow:0 4px 16px rgba(41,47,148,0.3);}
+    .toast.show{opacity:1;}
+    .app{max-width:412px;margin:0 auto;background:var(--bg);min-height:100vh;}
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="toast" id="toast"></div>
+  <!-- HOME -->
+  <div id="home" class="page active">
+    <div class="navbar">
+      <div class="nav-logo">GAMEHOUSE <span>.</span></div>
+      <button class="nav-icon" onclick="go('cart')">🛒<span class="cart-badge" id="badge">0</span></button>
+    </div>
+    <div class="hero">
+      <div class="hero-label">NEW ARRIVAL</div>
+      <div class="hero-title">SONY<br/><span>DUALSENSE</span></div>
+      <p class="hero-sub">Next-gen haptic feedback. Adaptive triggers. Built for champions.</p>
+      <div class="hero-price-row"><div class="hero-price">$70</div><div class="hero-price-old">$89</div></div>
+      <div class="hero-img-wrap"><img class="hero-img" src="img/white-pad.png" alt="DualSense"/></div>
+    </div>
+    <div class="cat-bar">
+      <button class="cat-pill on" onclick="filterCat('all',this)">All</button>
+      <button class="cat-pill" onclick="filterCat('dualsense',this)">DualSense</button>
+      <button class="cat-pill" onclick="filterCat('featured',this)">Featured</button>
+      <button class="cat-pill" onclick="filterCat('new',this)">New</button>
+    </div>
+    <div class="sec-head"><div class="sec-title">OUR CONTROLLERS</div></div>
+    <div class="product-grid" id="prodGrid"></div>
+    <div class="bot-nav">
+      <button class="bot-btn on" onclick="go('home')"><span class="ico">🏠</span>HOME</button>
+      <button class="bot-btn" onclick="go('cart')"><span class="ico">🛒</span>CART</button>
+      <button class="bot-btn" onclick="go('checkout')"><span class="ico">💳</span>ORDER</button>
+    </div>
+  </div>
+  <!-- DETAIL -->
+  <div id="detail" class="page">
+    <div class="navbar">
+      <button onclick="go('home')" style="background:none;border:none;color:var(--black);font-size:22px;cursor:pointer;">←</button>
+      <div class="nav-logo">GAMEHOUSE <span>.</span></div>
+      <button class="nav-icon" onclick="go('cart')">🛒<span class="cart-badge" id="badge2">0</span></button>
+    </div>
+    <div class="detail-hero"><img class="detail-main-img" id="detailImg" src="" alt=""/></div>
+    <div class="detail-body">
+      <div class="detail-brand">SONY PLAYSTATION 5</div>
+      <div class="detail-name" id="detailName"></div>
+      <p class="detail-desc" id="detailDesc"></p>
+      <div class="detail-price-row"><div class="detail-price" id="detailPrice"></div><div class="detail-price-old">$89</div></div>
+      <div class="thumb-section"><div class="thumb-label">ALL VARIANTS</div><div class="thumb-row" id="thumbRow"></div></div>
+      <div class="color-section">
+        <div class="color-label">SELECT COLOR — <span id="selectedColorName" style="color:var(--black);font-weight:700"></span></div>
+        <div class="color-row" id="colorRow"></div>
+      </div>
+      <div class="specs-grid">
+        <div class="spec-item"><div class="spec-val">4000</div><div class="spec-key">MAH Battery</div></div>
+        <div class="spec-item"><div class="spec-val">BT 5.1</div><div class="spec-key">Connectivity</div></div>
+        <div class="spec-item"><div class="spec-val">1500H</div><div class="spec-key">Durability</div></div>
+        <div class="spec-item"><div class="spec-val">PS5</div><div class="spec-key">Compatible</div></div>
+      </div>
+      <div class="qty-row">
+        <div class="qty-label">QTY</div>
+        <div class="qty-ctrl">
+          <button class="qty-btn" onclick="changeQty(-1)">−</button>
+          <div class="qty-num" id="qtyNum">1</div>
+          <button class="qty-btn" onclick="changeQty(1)">+</button>
+        </div>
+      </div>
+      <button class="add-cart-btn" onclick="addToCart()"><span>🛒</span> ADD TO CART</button>
+    </div>
+    <div class="bot-nav">
+      <button class="bot-btn" onclick="go('home')"><span class="ico">🏠</span>HOME</button>
+      <button class="bot-btn on"><span class="ico">🛒</span>CART</button>
+      <button class="bot-btn" onclick="go('checkout')"><span class="ico">💳</span>ORDER</button>
+    </div>
+  </div>
+  <!-- CART -->
+  <div id="cart" class="page">
+    <div class="navbar">
+      <button onclick="go('home')" style="background:none;border:none;color:var(--black);font-size:22px;cursor:pointer;">←</button>
+      <div class="nav-logo">GAMEHOUSE <span>.</span></div>
+      <div style="width:40px"></div>
+    </div>
+    <div class="cart-header"><div class="cart-title">YOUR CART</div><div class="cart-count" id="cartCount">0 items</div></div>
+    <div class="cart-empty" id="cartEmpty">
+      <div class="cart-empty-icon">🎮</div>
+      <h3>CART IS EMPTY</h3>
+      <p>Add some controllers to get started!</p>
+      <button class="cart-empty-btn" onclick="go('home')">SHOP NOW</button>
+    </div>
+    <div id="cartItemsWrap" style="display:none">
+      <div class="cart-items" id="cartItems"></div>
+      <div class="cart-summary">
+        <div class="cart-summary-row"><span>Subtotal</span><span id="subtotal">$0</span></div>
+        <div class="cart-summary-row"><span>Shipping</span><span style="color:var(--accent2);font-weight:700">FREE</span></div>
+        <div class="cart-summary-row total"><span>Total</span><span class="val" id="cartTotal">$0</span></div>
+        <button class="checkout-btn" onclick="go('checkout')"><span>💳</span> PROCEED TO CHECKOUT</button>
+      </div>
+    </div>
+    <div class="bot-nav">
+      <button class="bot-btn" onclick="go('home')"><span class="ico">🏠</span>HOME</button>
+      <button class="bot-btn on"><span class="ico">🛒</span>CART</button>
+      <button class="bot-btn" onclick="go('checkout')"><span class="ico">💳</span>ORDER</button>
+    </div>
+  </div>
+  <!-- CHECKOUT -->
+  <div id="checkout" class="page">
+    <div class="checkout-header">
+      <button class="checkout-back" onclick="go('cart')">←</button>
+      <div class="checkout-title">CHECKOUT</div>
+    </div>
+    <div class="checkout-steps">
+      <div class="step done"><div class="step-dot">✓</div><div class="step-label">Cart</div></div>
+      <div class="step active"><div class="step-dot">2</div><div class="step-label">Details</div></div>
+      <div class="step"><div class="step-dot">3</div><div class="step-label">Payment</div></div>
+      <div class="step"><div class="step-dot">4</div><div class="step-label">Done</div></div>
+    </div>
+    <div id="checkoutForm">
+      <div class="checkout-section">
+        <h3>Delivery Details</h3>
+        <div class="form-group"><label class="form-label">Full Name</label><input class="form-input" type="text" placeholder="Samuel Kunle" id="fName"/></div>
+        <div class="form-group"><label class="form-label">Email Address</label><input class="form-input" type="email" placeholder="you@email.com" id="fEmail"/></div>
+        <div class="form-group"><label class="form-label">Phone Number</label><input class="form-input" type="tel" placeholder="+1 234 567 8900" id="fPhone"/></div>
+        <div class="form-group"><label class="form-label">Delivery Address</label><input class="form-input" type="text" placeholder="Street, City, Country" id="fAddress"/></div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">State</label><input class="form-input" type="text" placeholder="Lagos" id="fState"/></div>
+          <div class="form-group"><label class="form-label">ZIP Code</label><input class="form-input" type="text" placeholder="100001" id="fZip"/></div>
+        </div>
+      </div>
+      <div class="checkout-section">
+        <h3>Payment Method</h3>
+        <div class="payment-options">
+          <div class="pay-opt selected" onclick="selectPay(this)"><div class="pay-opt-icon">💳</div><div class="pay-opt-info"><div class="pay-opt-name">Credit / Debit Card</div><div class="pay-opt-desc">Visa, Mastercard, Verve</div></div><div class="pay-radio"></div></div>
+          <div class="pay-opt" onclick="selectPay(this)"><div class="pay-opt-icon">📱</div><div class="pay-opt-info"><div class="pay-opt-name">Mobile Money</div><div class="pay-opt-desc">MTN, Airtel, Opay</div></div><div class="pay-radio"></div></div>
+          <div class="pay-opt" onclick="selectPay(this)"><div class="pay-opt-icon">🏦</div><div class="pay-opt-info"><div class="pay-opt-name">Bank Transfer</div><div class="pay-opt-desc">Direct bank payment</div></div><div class="pay-radio"></div></div>
+        </div>
+      </div>
+      <div class="checkout-section">
+        <h3>Order Summary</h3>
+        <div class="order-summary-mini" id="orderMini"></div>
+        <button class="place-order-btn" onclick="placeOrder()">🎮 PLACE ORDER</button>
+      </div>
+    </div>
+    <div class="order-success" id="orderSuccess">
+      <div class="success-icon">🎉</div>
+      <div class="success-title">ORDER PLACED!</div>
+      <p class="success-sub">Your DualSense is on its way! You'll get a confirmation shortly.</p>
+      <button class="success-btn" onclick="resetAndHome()">CONTINUE SHOPPING</button>
+    </div>
+    <div class="bot-nav">
+      <button class="bot-btn" onclick="go('home')"><span class="ico">🏠</span>HOME</button>
+      <button class="bot-btn" onclick="go('cart')"><span class="ico">🛒</span>CART</button>
+      <button class="bot-btn on"><span class="ico">💳</span>ORDER</button>
+    </div>
+  </div>
+</div>
+<script>
+const PRODUCTS=[{id:'white',name:'DualSense White',color:'Glacier White',price:70,img:'img/white-pad.png',hex:'#aaaeba',badge:'BESTSELLER',cat:'dualsense featured'},{id:'black',name:'DualSense Black',color:'Midnight Black',price:70,img:'img/black-pad.png',hex:'#232428',badge:'POPULAR',cat:'dualsense'},{id:'red',name:'DualSense Red',color:'Cosmic Red',price:70,img:'img/red-pad.png',hex:'#942341',badge:'HOT',cat:'dualsense new'},{id:'blue',name:'DualSense Blue',color:'Cobalt Blue',price:75,img:'img/blue-pad.png',hex:'#292f94',badge:'PRO',cat:'dualsense featured'},{id:'yellow',name:'DualSense Yellow',color:'Nova Yellow',price:70,img:'img/yellow-pad.png',hex:'#f4d652',badge:'NEW',cat:'dualsense new'},{id:'green',name:'DualSense Green',color:'Teal Rush',price:72,img:'img/green-pad.png',hex:'#00e8d2',badge:'LIMITED',cat:'dualsense new'}];
+let cart=[],currentProduct=null,currentQty=1;
+function go(pg){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(pg).classList.add('active');window.scrollTo(0,0);if(pg==='cart')renderCart();if(pg==='checkout')renderOrderMini();updateBadge();}
+function renderProducts(filter='all'){const f=filter==='all'?PRODUCTS:PRODUCTS.filter(p=>p.cat.includes(filter));document.getElementById('prodGrid').innerHTML=f.map(p=>`<div class="prod-card" onclick="openDetail('${p.id}')"><div class="prod-img-wrap"><img class="prod-img" src="${p.img}" alt="${p.name}"/><div class="prod-badge">${p.badge}</div></div><div class="prod-info"><div class="prod-name">${p.name}</div><div class="prod-color">${p.color}</div><div class="prod-bottom"><div class="prod-price">$${p.price}</div><button class="prod-add" onclick="event.stopPropagation();quickAdd('${p.id}')">+</button></div></div></div>`).join('');}
+function filterCat(cat,el){document.querySelectorAll('.cat-pill').forEach(b=>b.classList.remove('on'));el.classList.add('on');renderProducts(cat);}
+function quickAdd(id){const p=PRODUCTS.find(x=>x.id===id);addProductToCart(p,1);showToast(`${p.color} added! 🎮`);}
+function openDetail(id){const p=PRODUCTS.find(x=>x.id===id);currentProduct=p;currentQty=1;document.getElementById('detailImg').src=p.img;document.getElementById('detailName').textContent=p.name;document.getElementById('detailDesc').textContent=`The Sony DualSense ${p.color} features adaptive triggers and haptic feedback. Powered by a 4000MAH battery with Bluetooth 5.1. Available worldwide at Homoluabi GameHouse.`;document.getElementById('detailPrice').textContent=`$${p.price}`;document.getElementById('qtyNum').textContent='1';document.getElementById('selectedColorName').textContent=p.color;document.getElementById('thumbRow').innerHTML=PRODUCTS.map(x=>`<div class="thumb ${x.id===p.id?'active':''}" onclick="switchVariant('${x.id}')"><img src="${x.img}" alt="${x.color}"/></div>`).join('');document.getElementById('colorRow').innerHTML=PRODUCTS.map(x=>`<div class="color-dot ${x.id===p.id?'selected':''}" style="background:${x.hex}" onclick="switchVariant('${x.id}')" title="${x.color}"></div>`).join('');go('detail');}
+function switchVariant(id){const p=PRODUCTS.find(x=>x.id===id);currentProduct=p;document.getElementById('detailImg').src=p.img;document.getElementById('detailName').textContent=p.name;document.getElementById('detailPrice').textContent=`$${p.price}`;document.getElementById('selectedColorName').textContent=p.color;document.querySelectorAll('.thumb').forEach((t,i)=>t.classList.toggle('active',PRODUCTS[i].id===id));document.querySelectorAll('.color-dot').forEach((d,i)=>d.classList.toggle('selected',PRODUCTS[i].id===id));}
+function changeQty(d){currentQty=Math.max(1,currentQty+d);document.getElementById('qtyNum').textContent=currentQty;}
+function addToCart(){addProductToCart(currentProduct,currentQty);showToast(`${currentProduct.color} x${currentQty} added! 🎮`);}
+function addProductToCart(p,qty){const e=cart.find(i=>i.id===p.id);if(e)e.qty+=qty;else cart.push({...p,qty});updateBadge();}
+function updateBadge(){const t=cart.reduce((s,i)=>s+i.qty,0);['badge','badge2'].forEach(id=>{const el=document.getElementById(id);if(el){el.textContent=t;el.classList.toggle('show',t>0);}});}
+function renderCart(){const empty=document.getElementById('cartEmpty');const wrap=document.getElementById('cartItemsWrap');document.getElementById('cartCount').textContent=`${cart.reduce((s,i)=>s+i.qty,0)} items`;if(cart.length===0){empty.style.display='flex';wrap.style.display='none';return;}empty.style.display='none';wrap.style.display='block';document.getElementById('cartItems').innerHTML=cart.map((item,idx)=>`<div class="cart-item"><div class="cart-item-img-wrap"><img class="cart-item-img" src="${item.img}"/></div><div class="cart-item-info"><div class="cart-item-name">${item.name}</div><div class="cart-item-color">${item.color}</div><div class="cart-item-bottom"><div class="cart-item-price">$${item.price*item.qty}</div><div class="cart-item-qty"><button class="cqty-btn" onclick="updateCartQty(${idx},-1)">-</button><div class="cqty-num">${item.qty}</div><button class="cqty-btn" onclick="updateCartQty(${idx},1)">+</button></div><button class="cart-remove" onclick="removeCartItem(${idx})">x</button></div></div></div>`).join('');const total=cart.reduce((s,i)=>s+i.price*i.qty,0);document.getElementById('subtotal').textContent=`$${total}`;document.getElementById('cartTotal').textContent=`$${total}`;}
+function updateCartQty(idx,d){cart[idx].qty=Math.max(1,cart[idx].qty+d);updateBadge();renderCart();}
+function removeCartItem(idx){cart.splice(idx,1);updateBadge();renderCart();}
+function selectPay(el){document.querySelectorAll('.pay-opt').forEach(o=>o.classList.remove('selected'));el.classList.add('selected');}
+function renderOrderMini(){const total=cart.reduce((s,i)=>s+i.price*i.qty,0);document.getElementById('orderMini').innerHTML=`${cart.map(i=>`<div class="osm-row"><span>${i.color} x${i.qty}</span><span>$${i.price*i.qty}</span></div>`).join('')}<div class="osm-row"><span>Shipping</span><span style="color:var(--accent2)">FREE</span></div><div class="osm-row"><span>Total</span><span class="val">$${total}</span></div>`;}
+function placeOrder(){if(!document.getElementById('fName').value||!document.getElementById('fEmail').value||!document.getElementById('fAddress').value){showToast('Please fill required fields');return;}document.getElementById('checkoutForm').style.display='none';document.getElementById('orderSuccess').classList.add('show');}
+function resetAndHome(){cart=[];updateBadge();document.getElementById('checkoutForm').style.display='block';document.getElementById('orderSuccess').classList.remove('show');['fName','fEmail','fPhone','fAddress','fState','fZip'].forEach(id=>document.getElementById(id).value='');go('home');}
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);}
+renderProducts();updateBadge();
+</script>
+</body>
+</html>
